@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Finance Pro</title>
+    <link rel="stylesheet" href="/css/home.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+</head>
+
+<body>
+    <div class="header">
+        <button class="c3" tabindex="0" type="button" onclick="window.location.href = 'http://localhost:3000'">
+            <span class="c1">Finance Pro</span></button>
+        <hr><button class="allbtn" tabindex="0" type="button"><span class="c1">全部</span></button>
+        <hr><button class="watchbtn" tabindex="0" type="button"><span class="c1">自选</span></button>
+        <hr><button class="c3" tabindex="0" type="button">1分钟</button><button class="c3" tabindex="0"
+            type="button">5分钟</button><button class="c3" tabindex="0" type="button">15分钟</button><button class="c3"
+            tabindex="0" type="button">30分钟<span class="c1"></span></button><button class="c3" tabindex="0"
+            type="button">1小时<span class="c1"></span></button><button class="c3" tabindex="0" type="button">1天<span
+                class="c1"></span></button><button class="c5" tabindex="0" type="button"><svg
+                xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 8" width="11" height="8">
+                <path fill="currentColor"
+                    d="M0 1.475l7.396 6.04.596.485.593-.49L16 1.39 14.807 0 7.393 6.122 8.58 6.12 1.186.08z"></path>
+            </svg></button>
+        <hr><button class="c3" tabindex="0" type="button">Finance Pro - 精选指标</button>
+        <hr><button class="c3" tabindex="0" type="button">指标</button>
+        <hr><button class="c3" tabindex="0" type="button">对比</button>
+        <hr><button class="c4" tabindex="0" type="button">
+            <div class="css-s5xdrg">
+                <div class="css-pih7c2"><svg stroke="currentColor" fill="currentColor" stroke-width="0"
+                        viewBox="0 0 1024 1024" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M518.3 459a8 8 0 0 0-12.6 0l-112 141.7a7.98 7.98 0 0 0 6.3 12.9h73.9V856c0 4.4 3.6 8 8 8h60c4.4 0 8-3.6 8-8V613.7H624c6.7 0 10.4-7.7 6.3-12.9L518.3 459z">
+                        </path>
+                        <path
+                            d="M811.4 366.7C765.6 245.9 648.9 160 512.2 160S258.8 245.8 213 366.6C127.3 389.1 64 467.2 64 560c0 110.5 89.5 200 199.9 200H304c4.4 0 8-3.6 8-8v-60c0-4.4-3.6-8-8-8h-40.1c-33.7 0-65.4-13.4-89-37.7-23.5-24.2-36-56.8-34.9-90.6.9-26.4 9.9-51.2 26.2-72.1 16.7-21.3 40.1-36.8 66.1-43.7l37.9-9.9 13.9-36.6c8.6-22.8 20.6-44.1 35.7-63.4a245.6 245.6 0 0 1 52.4-49.9c41.1-28.9 89.5-44.2 140-44.2s98.9 15.3 140 44.2c19.9 14 37.5 30.8 52.4 49.9 15.1 19.3 27.1 40.7 35.7 63.4l13.8 36.5 37.8 10C846.1 454.5 884 503.8 884 560c0 33.1-12.9 64.3-36.3 87.7a123.07 123.07 0 0 1-87.6 36.3H720c-4.4 0-8 3.6-8 8v60c0 4.4 3.6 8 8 8h40.1C870.5 760 960 670.5 960 560c0-92.7-63.1-170.7-148.6-193.3z">
+                        </path>
+                    </svg></div>
+                <div class="css-1v0dswr">保存</div>
+            </div>
+        </button><button class="c5" tabindex="0" type="button"><svg xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 16 8" width="11" height="8">
+                <path fill="currentColor"
+                    d="M0 1.475l7.396 6.04.596.485.593-.49L16 1.39 14.807 0 7.393 6.122 8.58 6.12 1.186.08z"></path>
+            </svg></button>
+        <hr><button class="c6" tabindex="0" type="button"><svg stroke="currentColor" fill="currentColor"
+                stroke-width="0" viewBox="0 0 16 16" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M0 1.5A1.5 1.5 0 0 1 1.5 0h13A1.5 1.5 0 0 1 16 1.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 14.5v-13zM1.5 1a.5.5 0 0 0-.5.5V5h4V1H1.5zM5 6H1v4h4V6zm1 4h4V6H6v4zm-1 1H1v3.5a.5.5 0 0 0 .5.5H5v-4zm1 0v4h4v-4H6zm5 0v4h3.5a.5.5 0 0 0 .5-.5V11h-4zm0-1h4V6h-4v4zm0-5h4V1.5a.5.5 0 0 0-.5-.5H11v4zm-1 0V1H6v4h4z">
+                </path>
+            </svg></button>
+        <hr><button class="c6" tabindex="0" type="button"><svg stroke="currentColor" fill="currentColor"
+                stroke-width="0" viewBox="0 0 1024 1024" font-size="18px" height="1em" width="1em"
+                xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M864 248H728l-32.4-90.8a32.07 32.07 0 0 0-30.2-21.2H358.6c-13.5 0-25.6 8.5-30.1 21.2L296 248H160c-44.2 0-80 35.8-80 80v456c0 44.2 35.8 80 80 80h704c44.2 0 80-35.8 80-80V328c0-44.2-35.8-80-80-80zm8 536c0 4.4-3.6 8-8 8H160c-4.4 0-8-3.6-8-8V328c0-4.4 3.6-8 8-8h186.7l17.1-47.8 22.9-64.2h250.5l22.9 64.2 17.1 47.8H864c4.4 0 8 3.6 8 8v456zM512 384c-88.4 0-160 71.6-160 160s71.6 160 160 160 160-71.6 160-160-71.6-160-160-160zm0 256c-53 0-96-43-96-96s43-96 96-96 96 43 96 96-43 96-96 96z">
+                </path>
+            </svg></button>
+        <hr><button class="c6" tabindex="0" type="button"><svg stroke="currentColor" fill="currentColor"
+                stroke-width="0" viewBox="0 0 1024 1024" font-size="18px" height="1em" width="1em"
+                xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M924.8 625.7l-65.5-56c3.1-19 4.7-38.4 4.7-57.8s-1.6-38.8-4.7-57.8l65.5-56a32.03 32.03 0 0 0 9.3-35.2l-.9-2.6a443.74 443.74 0 0 0-79.7-137.9l-1.8-2.1a32.12 32.12 0 0 0-35.1-9.5l-81.3 28.9c-30-24.6-63.5-44-99.7-57.6l-15.7-85a32.05 32.05 0 0 0-25.8-25.7l-2.7-.5c-52.1-9.4-106.9-9.4-159 0l-2.7.5a32.05 32.05 0 0 0-25.8 25.7l-15.8 85.4a351.86 351.86 0 0 0-99 57.4l-81.9-29.1a32 32 0 0 0-35.1 9.5l-1.8 2.1a446.02 446.02 0 0 0-79.7 137.9l-.9 2.6c-4.5 12.5-.8 26.5 9.3 35.2l66.3 56.6c-3.1 18.8-4.6 38-4.6 57.1 0 19.2 1.5 38.4 4.6 57.1L99 625.5a32.03 32.03 0 0 0-9.3 35.2l.9 2.6c18.1 50.4 44.9 96.9 79.7 137.9l1.8 2.1a32.12 32.12 0 0 0 35.1 9.5l81.9-29.1c29.8 24.5 63.1 43.9 99 57.4l15.8 85.4a32.05 32.05 0 0 0 25.8 25.7l2.7.5a449.4 449.4 0 0 0 159 0l2.7-.5a32.05 32.05 0 0 0 25.8-25.7l15.7-85a350 350 0 0 0 99.7-57.6l81.3 28.9a32 32 0 0 0 35.1-9.5l1.8-2.1c34.8-41.1 61.6-87.5 79.7-137.9l.9-2.6c4.5-12.3.8-26.3-9.3-35zM788.3 465.9c2.5 15.1 3.8 30.6 3.8 46.1s-1.3 31-3.8 46.1l-6.6 40.1 74.7 63.9a370.03 370.03 0 0 1-42.6 73.6L721 702.8l-31.4 25.8c-23.9 19.6-50.5 35-79.3 45.8l-38.1 14.3-17.9 97a377.5 377.5 0 0 1-85 0l-17.9-97.2-37.8-14.5c-28.5-10.8-55-26.2-78.7-45.7l-31.4-25.9-93.4 33.2c-17-22.9-31.2-47.6-42.6-73.6l75.5-64.5-6.5-40c-2.4-14.9-3.7-30.3-3.7-45.5 0-15.3 1.2-30.6 3.7-45.5l6.5-40-75.5-64.5c11.3-26.1 25.6-50.7 42.6-73.6l93.4 33.2 31.4-25.9c23.7-19.5 50.2-34.9 78.7-45.7l37.9-14.3 17.9-97.2c28.1-3.2 56.8-3.2 85 0l17.9 97 38.1 14.3c28.7 10.8 55.4 26.2 79.3 45.8l31.4 25.8 92.8-32.9c17 22.9 31.2 47.6 42.6 73.6L781.8 426l6.5 39.9zM512 326c-97.2 0-176 78.8-176 176s78.8 176 176 176 176-78.8 176-176-78.8-176-176-176zm79.2 255.2A111.6 111.6 0 0 1 512 614c-29.9 0-58-11.7-79.2-32.8A111.6 111.6 0 0 1 400 502c0-29.9 11.7-58 32.8-79.2C454 401.6 482.1 390 512 390c29.9 0 58 11.6 79.2 32.8A111.6 111.6 0 0 1 624 502c0 29.9-11.7 58-32.8 79.2z">
+                </path>
+            </svg></button>
+        <hr><button class="c6" tabindex="0" type="button"><svg stroke="currentColor" fill="currentColor"
+                stroke-width="0" viewBox="0 0 1024 1024" font-size="18px" height="1em" width="1em"
+                xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M858.5 763.6a374 374 0 0 0-80.6-119.5 375.63 375.63 0 0 0-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 0 0-80.6 119.5A371.7 371.7 0 0 0 136 901.8a8 8 0 0 0 8 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 0 0 8-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z">
+                </path>
+            </svg></button>
+        <hr><button class="c4" tabindex="0" type="button">
+            <div class="css-s5xdrg">
+                <div>简体中文 </div>
+                <div class="css-nvudtm"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 8" width="11"
+                        height="8">
+                        <path fill="currentColor"
+                            d="M0 1.475l7.396 6.04.596.485.593-.49L16 1.39 14.807 0 7.393 6.122 8.58 6.12 1.186.08z">
+                        </path>
+                    </svg></div>
+            </div>
+        </button>
+    </div>
+
+
+
+    <div class="views">
+        <div class="kline">
+            <div class="watchlist-item-info">
+
+            </div>
+            <div id="klineChart"></div>
+        </div>
+        <div>
+            <div class="alllist-container-outside">
+                <div class="watchlist-container">
+                    <div class="watchlist-header"> <!-- 自选列表的表头 -->
+                        <div>全部列表</div>
+                        <button class="add-button" id="filterButton">筛选</button>
+                    </div>
+                    <div class="table-header">
+                        <div>名称/代码</div>
+                        <div>最新价</div>
+                        <div>涨跌幅</div>
+                        <div>成交量</div>
+                        <div>换手率</div>
+                        <div>总市值</div>
+                    </div>
+                    <ul class="alllist"></ul>
+                </div>
+
+            </div>
+            <div class="watchlist-container-outside">
+                <button id="toggleSidebar">‹</button>
+                <div class="watchlist-container-container">
+                    <div class="watchlist-container">
+                        <div class="watchlist-header"> <!-- 自选列表的表头 -->
+                            <div>自选列表</div>
+                            <button class="add-button">添加</button>
+                            <button class="add-button">删除</button>
+                            <button class="add-button">复制</button>
+                        </div>
+                        <div class="table-header">
+                            <div>名称/代码</div>
+                            <div>最新价</div>
+                            <div>涨跌幅</div>
+                            <div>成交量</div>
+                            <div>换手率</div>
+                            <div>总市值</div>
+                        </div>
+                        <ul class="watchlist"> <!-- 自选列表 -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div id="myModal" class="filter-window">
+        <div class="filter-window-title">筛选<span class="close">&times;</span></div>
+        <div class="filter-window-table-container">
+            <table id="myTable" class="filter-window-table">
+                <thead>
+                    <tr>
+                        <th>指标</th>
+                        <th>条件</th>
+                        <th>值</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- <tr>
+                        <td>
+                            <select class="filter-window-form-element">
+                                <option>选项 1</option>
+                                <option>选项 2</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="filter-window-form-element">
+                                <option>=</option>
+                                <option><</option>
+                                <option>></option>
+                            </select>
+                        </td>
+                        <td>
+                            <input class="filter-window-form-element" placeholder="输入值" type="text">
+                        </td>
+                        <td>
+                            <button class="filter-window-button filter-window-delete-row-button">删除</button>
+                        </td>
+                    </tr> -->
+                </tbody>
+            </table>
+        </div>
+        <button class="filter-window-button filter-window-add-row-button">添加</button>
+        <button class="filter-window-button filter-window-print-json-button">筛选</button>
+    </div>
+</body>
+<script src="/js/home.js"></script>
+
+</html>
