@@ -15,7 +15,7 @@ function addtoli(data, watchlistContainer) {
 
     const nameDiv = document.createElement("div");
     nameDiv.className = "watchlist-item-name";
-    nameDiv.textContent = item.股票名称; // 示例
+    nameDiv.textContent = item.股票名称;
 
     const codeDiv = document.createElement("div");
     codeDiv.className = "watchlist-item-code";
@@ -23,8 +23,6 @@ function addtoli(data, watchlistContainer) {
 
     contentDiv.appendChild(nameDiv);
     contentDiv.appendChild(codeDiv);
-
-    // 价格和涨跌幅（假设为固定值或异步获取）
     const priceDiv = document.createElement("div");
     priceDiv.className = "watchlist-item-price";
     priceDiv.textContent = Number.isFinite(item.最新价) ? item.最新价 : "停牌"; // 示例数据，可替换成真实行情
@@ -34,13 +32,13 @@ function addtoli(data, watchlistContainer) {
 
     const changeDiv = document.createElement("div");
     changeDiv.className = "watchlist-item-change";
-    changeDiv.textContent = item.涨跌幅; // 示例数据
+    changeDiv.textContent = item.涨跌幅;
     changeDiv.style.color =
       item.涨跌幅 >= 0 ? (item.涨跌幅 > 0 ? "red" : "white") : "green";
 
     const volumeDiv = document.createElement("div");
     volumeDiv.className = "watchlist-item-change";
-    volumeDiv.textContent = item.总手 + "万"; // 示例数据
+    volumeDiv.textContent = item.总手 + "万";
     volumeDiv.style.color = "white";
 
     const turnoverDiv = document.createElement("div");
@@ -171,7 +169,15 @@ function calculateMA(dayCount, data) {
 
 // 设置要显示的均线周期
 var maPeriods = [5, 10, 20, 30, 60, 120, 250];
-
+var colors = [
+  "#007bff",
+  "#28a745",
+  "#dc3545",
+  "#ffc107",
+  "#6c757d",
+  "#17a2b8",
+  "#ff7f50",
+];
 // 生成每个周期的均线数据
 
 var myChart = echarts.init(document.getElementById("klineChart"));
@@ -181,8 +187,7 @@ function getKline(code) {
     .then((response) => response.json())
     .then((data) => {
       data = data.data;
-      // console.log(data);
-      // 配置项
+      myChart.setOption({}, true);
       var option = {
         legend: {
           data: ["K线", "成交量"],
@@ -196,8 +201,8 @@ function getKline(code) {
             containLabel: true, // 确保包含坐标轴标签
           },
           {
-            left: "1%", // 左边距（可以是百分比或像素值）
-            right: "1%", // 右边距
+            left: "0%", // 左边距（可以是百分比或像素值）
+            right: "0%", // 右边距
             top: "80%", // 调整上边距，控制下方图表位置
             bottom: "5%", // 下边距
             containLabel: true, // 确保包含坐标轴标签
@@ -287,6 +292,11 @@ function getKline(code) {
             type: "value",
             name: "成交量",
             splitLine: { show: false },
+            axisLabel: {
+              formatter: (value) => (value / 10000).toFixed(2) + " 万",
+            },
+            splitNumber: 1,
+            offset: -10,
           },
         ],
         series: [
@@ -307,17 +317,17 @@ function getKline(code) {
             xAxisIndex: 1, // 指定关联的 x 轴
             data: data.map((item) => item[5]), // 成交量数据
           },
+
           ...maPeriods.map(function (period, index) {
             return {
               name: period + "日均线",
               type: "line",
               data: calculateMA(period, data),
               smooth: true,
-              symbol: "none", // 去掉点
+              symbol: "none",
               lineStyle: {
                 width: 1,
-                //color: ["red", "green", "blue",][index % 3], // 不同颜色区分不同的均线
-                color: "white",
+                color: colors[index],
               },
             };
           }),
@@ -326,6 +336,10 @@ function getKline(code) {
 
       // 使用配置项显示图表
       myChart.setOption(option);
+      myChart.on("click", function (params) {
+        console.log(params.name);
+      });
+
       window.addEventListener("resize", function () {
         // 调用 resize 方法重新调整图表尺寸
         myChart.resize();
