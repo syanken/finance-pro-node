@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Finance Pro</title>
+    <link rel="stylesheet" href="http://localhost:3000/css/home.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+</head>
+<style>
+    body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: #4d4d4d;
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  justify-content: space-evenly;
+  height: 5vh;
+  margin-bottom: 1px;
+}
+.c1 {
+  padding: 10px;
+}
+
+.header hr {
+  height: auto auto auto 1vh; /* 高度自适应 */
+  width: 1px; /* 宽度为 1px，形成竖线 */
+  border: none;
+  background-color: #ccc; /* 竖线颜色，可按需修改 */
+  margin: 0; /* 移除默认外边距 */
+}
+.header button {
+  flex: 1;
+  width: auto;
+  background-color: #333;
+  color: white;
+  margin: 0;
+  border: none;
+  white-space: nowrap;
+  /* padding: 8px 16px; */
+}
+.header button:hover {
+  background-color: #555;
+}
+
+.views {
+  display: flex;
+  justify-content: space-between;
+  height: 95vh;
+  /* 可选：控制子元素之间的间距 */
+}
+
+.kline {
+  width: 100%;
+  /* 或者具体的像素值 */
+  background-color: rgb(0, 0, 0);
+  padding: 5px;
+  border: 1px solid #000000;
+}
+.alllist-container-outside,
+.watchlist-container-outside {
+  /* display: flex; */
+  position: relative;
+}
+.watchlist-container-container {
+  display: flex;
+  /* position: relative; */
+}
+.watchlist-container {
+  width: 30vw;
+  min-width: 30vw;
+  position: relative;
+  background-color: #f0f0f0;
+  margin: 2px;
+  padding-top: 2px;
+  padding-bottom: 2px;
+  border-radius: 4px;
+}
+
+.watchlist-header {
+  height: 4vh;
+  display: flex;
+  justify-content: space-evenly;
+  border: none;
+}
+.watchlist-header div {
+  width: 50%;
+  text-align: center;
+  height: 4vh; /* 设置高度 */
+  line-height: 4vh;
+}
+
+.watchlist-header button {
+  width: auto;
+  background-color: #333;
+  color: white;
+  margin: 0;
+  border: none;
+  white-space: nowrap;
+}
+.table-header {
+  display: flex;
+  justify-content: space-evenly;
+}
+
+.alllist,
+.watchlist {
+  list-style-type: none;
+  padding-left: 0;
+  margin: 1px;
+  height: 90vh;
+  overflow: overlay;
+}
+.alllist::-webkit-scrollbar,
+.watchlist-container-outside::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.watchlist-item {
+  padding: auto;
+  margin-bottom: 2px;
+  background-color: #333;
+  color: white;
+  height: 5vh;
+  display: flex;
+}
+
+.watchlist-item:hover {
+  background-color: #555;
+}
+.watchlist-item-info-container {
+  display: flex;
+}
+.watchlist-item-info {
+  color: white;
+  height: 5vh;
+  display: flex;
+  width: 100%;
+}
+.setting-button {
+  display: flex;
+  color: white;
+  justify-content: center; /* 水平居中 */
+  align-items: center; /* 垂直居中 */
+  width: 5vh;
+}
+.setting-button:hover {
+  background-color: #555;
+}
+
+.watchlist-item-content {
+  /* margin: auto auto auto 1vh; */
+  flex: 1.4;
+  text-align: center;
+}
+.watchlist-item-name {
+  font-size: large;
+}
+.watchlist-item-code {
+  font-size: small;
+}
+.watchlist-item-price,
+.watchlist-item-change {
+  font-size: small;
+  margin: auto;
+  height: 5vh; /* 设置高度 */
+  line-height: 5vh;
+  flex: 1;
+  white-space: nowrap;
+  align-items: center;
+  text-align: center;
+}
+
+#toggleSidebar {
+  position: absolute;
+  top: 50%;
+  /* transform: translateY(-50%); */
+  left: -10px;
+  background-color: #d9d9d9;
+  color: rgb(27, 27, 27);
+  border: none;
+  padding: 5px;
+  cursor: pointer;
+  width: 10px;
+  border-radius: 5px 0 0 5px;
+}
+
+#toggleSidebar:hover {
+  background-color: #7b7b7b;
+}
+
+.hidden {
+  /* transform: translateX(100%); */
+  display: none;
+}
+
+#klineChart {
+  width: 100%;
+  height: 90vh;
+}
+.setting-window,
+.filter-window {
+  display: none; /* 默认隐藏 */
+  position: fixed;
+  z-index: 1; /* 确保悬浮窗位于其他内容之上 */
+  left: 30%;
+  top: 20%;
+  width: 40%;
+  height: 60%;
+  border-radius: 5px;
+  background-color: #fefefe;
+}
+.setting-window-title,
+.filter-window-title {
+  padding: 10px;
+}
+.filter-window-button {
+  height: 4vh;
+  line-height: 4vh;
+}
+/* 关闭按钮的样式 */
+.settingClose,
+.filterClose {
+  color: #aaa;
+  float: right;
+  font-weight: bold;
+
+  user-select: none;
+}
+
+.close:hover,
+.close:focus {
+  color: black;
+  text-decoration: none;
+  cursor: pointer;
+}
+.setting-window-table-container,
+.filter-window-table-container {
+  max-height: 80%;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+
+  -ms-overflow-style: none;
+}
+
+.filter-window-table-container::-webkit-scrollbar {
+  display: none;
+}
+
+.window-table {
+  width: 100%;
+  border-collapse: collapse;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+}
+
+th,
+td {
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+th {
+  background-color: #333;
+  color: white;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+tr:hover {
+  background-color: #f5f5f5;
+}
+
+#settingTableInput,
+#settingTableLineWidth,
+#settingTableColor,
+.filter-window-form-element {
+  width: 100%;
+  padding: 4px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.filter-window-button {
+  width: auto;
+  background-color: #333;
+  color: white;
+  margin: 2px;
+  border-radius: 4px;
+  cursor: pointer;
+  border: none;
+  transition: background-color 0.3s ease;
+}
+
+.filter-window-button:hover {
+  background-color: #4c4c4c;
+}
+.box {
+  height: 10vh;
+  color: white;
+}
+#minuatechart-container {
+  display: block;
+  position: fixed;
+  z-index: 1; 
+  left: 30%;
+  top: 20%;
+  width: 40%;
+  height: 60%;
+  border-radius: 5px;
+  background-color: #fefefe;
+}
+
+#minuatechart {
+  width: 100%;
+  height: 100%;
+}
+
+</style>
+<body>
+    <div class="header">
+        <button class="c3" tabindex="0" type="button" onclick="window.location.href = 'http://192.168.1.5:3000'">
+            <span class="c1">Finance Pro</span></button>
+        <hr><button class="allbtn" tabindex="0" type="button"><span class="c1">全部</span></button>
+        <hr><button class="watchbtn" tabindex="0" type="button"><span class="c1">自选</span></button>
+        <hr><button class="c3" tabindex="0" type="button">1分钟</button><button class="c3" tabindex="0"
+            type="button">5分钟</button><button class="c3" tabindex="0" type="button">15分钟</button><button class="c3"
+            tabindex="0" type="button">30分钟<span class="c1"></span></button><button class="c3" tabindex="0"
+            type="button">1小时<span class="c1"></span></button><button class="c3" tabindex="0" type="button">1天<span
+                class="c1"></span></button><button class="c5" tabindex="0" type="button"><svg
+                xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 8" width="11" height="8">
+                <path fill="currentColor"
+                    d="M0 1.475l7.396 6.04.596.485.593-.49L16 1.39 14.807 0 7.393 6.122 8.58 6.12 1.186.08z"></path>
+            </svg></button>
+        <hr><button class="c3" tabindex="0" type="button">Finance Pro - 精选指标</button>
+        <hr><button class="c3" tabindex="0" type="button">指标</button>
+        <hr><button class="c3" tabindex="0" type="button">对比</button>
+        <hr><button class="c4" tabindex="0" type="button">
+            <div class="css-s5xdrg">
+                <div class="css-pih7c2"><svg stroke="currentColor" fill="currentColor" stroke-width="0"
+                        viewBox="0 0 1024 1024" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M518.3 459a8 8 0 0 0-12.6 0l-112 141.7a7.98 7.98 0 0 0 6.3 12.9h73.9V856c0 4.4 3.6 8 8 8h60c4.4 0 8-3.6 8-8V613.7H624c6.7 0 10.4-7.7 6.3-12.9L518.3 459z">
+                        </path>
+                        <path
+                            d="M811.4 366.7C765.6 245.9 648.9 160 512.2 160S258.8 245.8 213 366.6C127.3 389.1 64 467.2 64 560c0 110.5 89.5 200 199.9 200H304c4.4 0 8-3.6 8-8v-60c0-4.4-3.6-8-8-8h-40.1c-33.7 0-65.4-13.4-89-37.7-23.5-24.2-36-56.8-34.9-90.6.9-26.4 9.9-51.2 26.2-72.1 16.7-21.3 40.1-36.8 66.1-43.7l37.9-9.9 13.9-36.6c8.6-22.8 20.6-44.1 35.7-63.4a245.6 245.6 0 0 1 52.4-49.9c41.1-28.9 89.5-44.2 140-44.2s98.9 15.3 140 44.2c19.9 14 37.5 30.8 52.4 49.9 15.1 19.3 27.1 40.7 35.7 63.4l13.8 36.5 37.8 10C846.1 454.5 884 503.8 884 560c0 33.1-12.9 64.3-36.3 87.7a123.07 123.07 0 0 1-87.6 36.3H720c-4.4 0-8 3.6-8 8v60c0 4.4 3.6 8 8 8h40.1C870.5 760 960 670.5 960 560c0-92.7-63.1-170.7-148.6-193.3z">
+                        </path>
+                    </svg></div>
+                <div class="css-1v0dswr">保存</div>
+            </div>
+        </button><button class="c5" tabindex="0" type="button"><svg xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 16 8" width="11" height="8">
+                <path fill="currentColor"
+                    d="M0 1.475l7.396 6.04.596.485.593-.49L16 1.39 14.807 0 7.393 6.122 8.58 6.12 1.186.08z"></path>
+            </svg></button>
+        <hr><button class="c6" tabindex="0" type="button"><svg stroke="currentColor" fill="currentColor"
+                stroke-width="0" viewBox="0 0 16 16" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M0 1.5A1.5 1.5 0 0 1 1.5 0h13A1.5 1.5 0 0 1 16 1.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 14.5v-13zM1.5 1a.5.5 0 0 0-.5.5V5h4V1H1.5zM5 6H1v4h4V6zm1 4h4V6H6v4zm-1 1H1v3.5a.5.5 0 0 0 .5.5H5v-4zm1 0v4h4v-4H6zm5 0v4h3.5a.5.5 0 0 0 .5-.5V11h-4zm0-1h4V6h-4v4zm0-5h4V1.5a.5.5 0 0 0-.5-.5H11v4zm-1 0V1H6v4h4z">
+                </path>
+            </svg></button>
+        <hr><button class="c6" tabindex="0" type="button"><svg stroke="currentColor" fill="currentColor"
+                stroke-width="0" viewBox="0 0 1024 1024" font-size="18px" height="1em" width="1em"
+                xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M864 248H728l-32.4-90.8a32.07 32.07 0 0 0-30.2-21.2H358.6c-13.5 0-25.6 8.5-30.1 21.2L296 248H160c-44.2 0-80 35.8-80 80v456c0 44.2 35.8 80 80 80h704c44.2 0 80-35.8 80-80V328c0-44.2-35.8-80-80-80zm8 536c0 4.4-3.6 8-8 8H160c-4.4 0-8-3.6-8-8V328c0-4.4 3.6-8 8-8h186.7l17.1-47.8 22.9-64.2h250.5l22.9 64.2 17.1 47.8H864c4.4 0 8 3.6 8 8v456zM512 384c-88.4 0-160 71.6-160 160s71.6 160 160 160 160-71.6 160-160-71.6-160-160-160zm0 256c-53 0-96-43-96-96s43-96 96-96 96 43 96 96-43 96-96 96z">
+                </path>
+            </svg></button>
+        <hr><button class="c6" tabindex="0" type="button"><svg stroke="currentColor" fill="currentColor"
+                stroke-width="0" viewBox="0 0 1024 1024" font-size="18px" height="1em" width="1em"
+                xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M924.8 625.7l-65.5-56c3.1-19 4.7-38.4 4.7-57.8s-1.6-38.8-4.7-57.8l65.5-56a32.03 32.03 0 0 0 9.3-35.2l-.9-2.6a443.74 443.74 0 0 0-79.7-137.9l-1.8-2.1a32.12 32.12 0 0 0-35.1-9.5l-81.3 28.9c-30-24.6-63.5-44-99.7-57.6l-15.7-85a32.05 32.05 0 0 0-25.8-25.7l-2.7-.5c-52.1-9.4-106.9-9.4-159 0l-2.7.5a32.05 32.05 0 0 0-25.8 25.7l-15.8 85.4a351.86 351.86 0 0 0-99 57.4l-81.9-29.1a32 32 0 0 0-35.1 9.5l-1.8 2.1a446.02 446.02 0 0 0-79.7 137.9l-.9 2.6c-4.5 12.5-.8 26.5 9.3 35.2l66.3 56.6c-3.1 18.8-4.6 38-4.6 57.1 0 19.2 1.5 38.4 4.6 57.1L99 625.5a32.03 32.03 0 0 0-9.3 35.2l.9 2.6c18.1 50.4 44.9 96.9 79.7 137.9l1.8 2.1a32.12 32.12 0 0 0 35.1 9.5l81.9-29.1c29.8 24.5 63.1 43.9 99 57.4l15.8 85.4a32.05 32.05 0 0 0 25.8 25.7l2.7.5a449.4 449.4 0 0 0 159 0l2.7-.5a32.05 32.05 0 0 0 25.8-25.7l15.7-85a350 350 0 0 0 99.7-57.6l81.3 28.9a32 32 0 0 0 35.1-9.5l1.8-2.1c34.8-41.1 61.6-87.5 79.7-137.9l.9-2.6c4.5-12.3.8-26.3-9.3-35zM788.3 465.9c2.5 15.1 3.8 30.6 3.8 46.1s-1.3 31-3.8 46.1l-6.6 40.1 74.7 63.9a370.03 370.03 0 0 1-42.6 73.6L721 702.8l-31.4 25.8c-23.9 19.6-50.5 35-79.3 45.8l-38.1 14.3-17.9 97a377.5 377.5 0 0 1-85 0l-17.9-97.2-37.8-14.5c-28.5-10.8-55-26.2-78.7-45.7l-31.4-25.9-93.4 33.2c-17-22.9-31.2-47.6-42.6-73.6l75.5-64.5-6.5-40c-2.4-14.9-3.7-30.3-3.7-45.5 0-15.3 1.2-30.6 3.7-45.5l6.5-40-75.5-64.5c11.3-26.1 25.6-50.7 42.6-73.6l93.4 33.2 31.4-25.9c23.7-19.5 50.2-34.9 78.7-45.7l37.9-14.3 17.9-97.2c28.1-3.2 56.8-3.2 85 0l17.9 97 38.1 14.3c28.7 10.8 55.4 26.2 79.3 45.8l31.4 25.8 92.8-32.9c17 22.9 31.2 47.6 42.6 73.6L781.8 426l6.5 39.9zM512 326c-97.2 0-176 78.8-176 176s78.8 176 176 176 176-78.8 176-176-78.8-176-176-176zm79.2 255.2A111.6 111.6 0 0 1 512 614c-29.9 0-58-11.7-79.2-32.8A111.6 111.6 0 0 1 400 502c0-29.9 11.7-58 32.8-79.2C454 401.6 482.1 390 512 390c29.9 0 58 11.6 79.2 32.8A111.6 111.6 0 0 1 624 502c0 29.9-11.7 58-32.8 79.2z">
+                </path>
+            </svg></button>
+        <hr><button class="c6" tabindex="0" type="button"><svg stroke="currentColor" fill="currentColor"
+                stroke-width="0" viewBox="0 0 1024 1024" font-size="18px" height="1em" width="1em"
+                xmlns="http://www.w3.org/2000/svg">
+                <path
+                    d="M858.5 763.6a374 374 0 0 0-80.6-119.5 375.63 375.63 0 0 0-119.5-80.6c-.4-.2-.8-.3-1.2-.5C719.5 518 760 444.7 760 362c0-137-111-248-248-248S264 225 264 362c0 82.7 40.5 156 102.8 201.1-.4.2-.8.3-1.2.5-44.8 18.9-85 46-119.5 80.6a375.63 375.63 0 0 0-80.6 119.5A371.7 371.7 0 0 0 136 901.8a8 8 0 0 0 8 8.2h60c4.4 0 7.9-3.5 8-7.8 2-77.2 33-149.5 87.8-204.3 56.7-56.7 132-87.9 212.2-87.9s155.5 31.2 212.2 87.9C779 752.7 810 825 812 902.2c.1 4.4 3.6 7.8 8 7.8h60a8 8 0 0 0 8-8.2c-1-47.8-10.9-94.3-29.5-138.2zM512 534c-45.9 0-89.1-17.9-121.6-50.4S340 407.9 340 362c0-45.9 17.9-89.1 50.4-121.6S466.1 190 512 190s89.1 17.9 121.6 50.4S684 316.1 684 362c0 45.9-17.9 89.1-50.4 121.6S557.9 534 512 534z">
+                </path>
+            </svg></button>
+        <hr><button class="c4" tabindex="0" type="button">
+            <div class="css-s5xdrg">
+                <div>简体中文 </div>
+                <div class="css-nvudtm"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 8" width="11"
+                        height="8">
+                        <path fill="currentColor"
+                            d="M0 1.475l7.396 6.04.596.485.593-.49L16 1.39 14.807 0 7.393 6.122 8.58 6.12 1.186.08z">
+                        </path>
+                    </svg></div>
+            </div>
+        </button>
+    </div>
+
+
+
+    <div class="views">
+        <div class="kline">
+            <div class="watchlist-item-info-container">
+                <div class="watchlist-item-info">
+                </div>
+                <div class="setting-button"><svg stroke="currentColor" fill="currentColor" stroke-width="0"
+                        viewBox="0 0 1024 1024" font-size="18px" height="1em" width="1em"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M924.8 625.7l-65.5-56c3.1-19 4.7-38.4 4.7-57.8s-1.6-38.8-4.7-57.8l65.5-56a32.03 32.03 0 0 0 9.3-35.2l-.9-2.6a443.74 443.74 0 0 0-79.7-137.9l-1.8-2.1a32.12 32.12 0 0 0-35.1-9.5l-81.3 28.9c-30-24.6-63.5-44-99.7-57.6l-15.7-85a32.05 32.05 0 0 0-25.8-25.7l-2.7-.5c-52.1-9.4-106.9-9.4-159 0l-2.7.5a32.05 32.05 0 0 0-25.8 25.7l-15.8 85.4a351.86 351.86 0 0 0-99 57.4l-81.9-29.1a32 32 0 0 0-35.1 9.5l-1.8 2.1a446.02 446.02 0 0 0-79.7 137.9l-.9 2.6c-4.5 12.5-.8 26.5 9.3 35.2l66.3 56.6c-3.1 18.8-4.6 38-4.6 57.1 0 19.2 1.5 38.4 4.6 57.1L99 625.5a32.03 32.03 0 0 0-9.3 35.2l.9 2.6c18.1 50.4 44.9 96.9 79.7 137.9l1.8 2.1a32.12 32.12 0 0 0 35.1 9.5l81.9-29.1c29.8 24.5 63.1 43.9 99 57.4l15.8 85.4a32.05 32.05 0 0 0 25.8 25.7l2.7.5a449.4 449.4 0 0 0 159 0l2.7-.5a32.05 32.05 0 0 0 25.8-25.7l15.7-85a350 350 0 0 0 99.7-57.6l81.3 28.9a32 32 0 0 0 35.1-9.5l1.8-2.1c34.8-41.1 61.6-87.5 79.7-137.9l.9-2.6c4.5-12.3.8-26.3-9.3-35zM788.3 465.9c2.5 15.1 3.8 30.6 3.8 46.1s-1.3 31-3.8 46.1l-6.6 40.1 74.7 63.9a370.03 370.03 0 0 1-42.6 73.6L721 702.8l-31.4 25.8c-23.9 19.6-50.5 35-79.3 45.8l-38.1 14.3-17.9 97a377.5 377.5 0 0 1-85 0l-17.9-97.2-37.8-14.5c-28.5-10.8-55-26.2-78.7-45.7l-31.4-25.9-93.4 33.2c-17-22.9-31.2-47.6-42.6-73.6l75.5-64.5-6.5-40c-2.4-14.9-3.7-30.3-3.7-45.5 0-15.3 1.2-30.6 3.7-45.5l6.5-40-75.5-64.5c11.3-26.1 25.6-50.7 42.6-73.6l93.4 33.2 31.4-25.9c23.7-19.5 50.2-34.9 78.7-45.7l37.9-14.3 17.9-97.2c28.1-3.2 56.8-3.2 85 0l17.9 97 38.1 14.3c28.7 10.8 55.4 26.2 79.3 45.8l31.4 25.8 92.8-32.9c17 22.9 31.2 47.6 42.6 73.6L781.8 426l6.5 39.9zM512 326c-97.2 0-176 78.8-176 176s78.8 176 176 176 176-78.8 176-176-78.8-176-176-176zm79.2 255.2A111.6 111.6 0 0 1 512 614c-29.9 0-58-11.7-79.2-32.8A111.6 111.6 0 0 1 400 502c0-29.9 11.7-58 32.8-79.2C454 401.6 482.1 390 512 390c29.9 0 58 11.6 79.2 32.8A111.6 111.6 0 0 1 624 502c0 29.9-11.7 58-32.8 79.2z">
+                        </path>
+                    </svg></div>
+            </div>
+            <div id="klineChart"></div>
+        </div>
+        <div>
+            <div class="alllist-container-outside">
+                <div class="watchlist-container">
+                    <div class="watchlist-header"> <!-- 自选列表的表头 -->
+                        <div>全部列表</div>
+                        <button class="add-button" id="filterButton">筛选</button>
+                    </div>
+                    <div class="table-header">
+                        <div>名称/代码</div>
+                        <div>最新价</div>
+                        <div>涨跌幅</div>
+                        <div>成交量</div>
+                        <div>换手率</div>
+                        <div>总市值</div>
+                    </div>
+                    <ul class="alllist"></ul>
+                </div>
+
+            </div>
+            <div class="watchlist-container-outside">
+                <button id="toggleSidebar">‹</button>
+                <div class="watchlist-container-container">
+                    <div class="watchlist-container">
+                        <div class="watchlist-header"> <!-- 自选列表的表头 -->
+                            <div>自选列表</div>
+                            <button class="add-button">添加</button>
+                            <button class="add-button">删除</button>
+                            <button class="add-button">复制</button>
+                        </div>
+                        <div class="table-header">
+                            <div>名称/代码</div>
+                            <div>最新价</div>
+                            <div>涨跌幅</div>
+                            <div>成交量</div>
+                            <div>换手率</div>
+                            <div>总市值</div>
+                        </div>
+                        <ul class="watchlist"> <!-- 自选列表 -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div id="myModal" class="filter-window">
+        <div class="filter-window-title">筛选<span class="filterClose">&times;</span></div>
+        <div class="filter-window-table-container">
+            <table id="filter-window-table" class="window-table">
+                <thead>
+                    <tr>
+                        <th>指标</th>
+                        <th>条件</th>
+                        <th>值</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                </tbody>
+            </table>
+        </div>
+        <button class="filter-window-button filter-window-add-row-button">添加</button>
+        <button class="filter-window-button filter-window-print-json-button">筛选</button>
+    </div>
+    <div id="settings" class="setting-window">
+        <div class="setting-window-title">设置<span class="settingClose">&times;</span></div>
+        <div class="setting-window-table-container">
+            <table id="setting-window-table" class="window-table">
+                <thead>
+                    <tr>
+                        <th>指标参数</th>
+                        <th>参数值</th>
+                        <th>线宽</th>
+                        <th>颜色</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><label><input type="checkbox" id="settingTableCheckbox">MA1</label></td>
+                        <td><input type="text" id="settingTableInput"></td>
+                        <td><select id="settingTableLineWidth">
+                                <option>1</option>
+                                <option>2</option>
+                                <option>3</option>
+                            </select></td>
+                        <td><input type="color" id="settingTableColor" value="#007bff"></td>
+                    </tr>
+                    <tr>
+                        <td><label><input type="checkbox" id="settingTableCheckbox">MA2</label></td>
+                        <td><input type="text" id="settingTableInput"></td>
+                        <td><select id="settingTableLineWidth">
+                                <option>1</option>
+                                <option>2</option>
+                                <option>3</option>
+                            </select></td>
+                        <td><input type="color" id="settingTableColor" value="#28a745"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div id="minuatechart-container">
+        <div id="minuatechart"></div>
+    </div>
+</body>
+<script src="http://localhost:3000/js/home.js"></script>
+<script>
+    const today = new Date();
+const isoDate = today.toISOString().split("T")[0];
+var alllistdata;
+function addtoli(data, watchlistContainer) {
+  data.forEach((item) => {
+    // 创建 li 元素
+    const li = document.createElement("li");
+    li.className = "watchlist-item";
+
+    // 创建内容部分
+    const contentDiv = document.createElement("div");
+    contentDiv.className = "watchlist-item-content";
+
+    const nameDiv = document.createElement("div");
+    nameDiv.className = "watchlist-item-name";
+    nameDiv.textContent = item.股票名称;
+
+    const codeDiv = document.createElement("div");
+    codeDiv.className = "watchlist-item-code";
+    codeDiv.textContent = item.code;
+
+    contentDiv.appendChild(nameDiv);
+    contentDiv.appendChild(codeDiv);
+    const priceDiv = document.createElement("div");
+    priceDiv.className = "watchlist-item-price";
+    priceDiv.textContent = Number.isFinite(item.最新价) ? item.最新价 : "停牌"; // 示例数据，可替换成真实行情
+
+    priceDiv.style.color =
+      item.涨跌幅 >= 0 ? (item.涨跌幅 > 0 ? "red" : "white") : "green";
+
+    const changeDiv = document.createElement("div");
+    changeDiv.className = "watchlist-item-change";
+    changeDiv.textContent = item.涨跌幅;
+    changeDiv.style.color =
+      item.涨跌幅 >= 0 ? (item.涨跌幅 > 0 ? "red" : "white") : "green";
+
+    const volumeDiv = document.createElement("div");
+    volumeDiv.className = "watchlist-item-change";
+    volumeDiv.textContent = item.总手 + "万";
+    volumeDiv.style.color = "white";
+
+    const turnoverDiv = document.createElement("div");
+    turnoverDiv.className = "watchlist-item-change";
+    turnoverDiv.textContent = item.换手率 + "%"; // 示例数据
+    turnoverDiv.style.color = "white";
+
+    const totalDiv = document.createElement("div");
+    totalDiv.className = "watchlist-item-change";
+    totalDiv.textContent = item.总市值 + "亿"; // 示例数据
+    totalDiv.style.color = "white";
+    // 组装元素
+    li.appendChild(contentDiv);
+    li.appendChild(priceDiv);
+    li.appendChild(changeDiv);
+    li.appendChild(volumeDiv);
+    li.appendChild(turnoverDiv);
+    li.appendChild(totalDiv);
+    li.onclick = function () {
+      getKline(item.code);
+      console.log(item.code);
+      const infoDiv = document.querySelector(".watchlist-item-info");
+      // infoDiv.innerHTML = `
+      //     <div class="watchlist-item-name">${item.name}</div>
+      //     <div class="watchlist-item-code">${item.code}</div>
+      //     `;
+      infoDiv.innerHTML = li.innerHTML;
+    };
+    // 添加到 ul 中
+    watchlistContainer.appendChild(li);
+  });
+}
+
+function getWatchlist(date) {
+  const watchlistContainer = document.querySelector(".watchlist");
+
+  fetch(`/api/watchlist?date=${encodeURIComponent(date)}`)
+    .then((response) => response.json())
+    .then((data) => {
+      if (data.length === 0) {
+        const emptyItem = document.createElement("li");
+        emptyItem.className = "watchlist-item";
+        emptyItem.textContent = "暂无数据";
+        watchlistContainer.appendChild(emptyItem);
+        return;
+      }
+      addtoli(data, watchlistContainer);
+    })
+    .catch((error) => {
+      console.error("获取数据失败:", error);
+      watchlistContainer.innerHTML = "<li>加载数据出错</li>";
+    });
+}
+function calculateMA(dayCount, data) {
+  var result = [];
+  for (var i = 0; i < data.length; i++) {
+    if (i < dayCount - 1) {
+      result.push("-"); // 如果数据不足，则设置为'-'
+    } else {
+      var sum = 0;
+      for (var j = 0; j < dayCount; j++) {
+        sum += +data[i - j][1]; // 这里用收盘价计算均线，[1]对应收盘价
+      }
+      result.push(sum / dayCount); // 转换为数值
+    }
+  }
+  return result;
+}
+
+// 初始化图表
+var myChart = echarts.init(document.getElementById("klineChart"));
+var minuatechart = echarts.init(document.getElementById("minuatechart"));
+
+// 初始化图表配置
+function initklineChart() {
+  const option = {
+    grid: [
+      {
+        left: "1%",
+        right: "1%",
+        bottom: "25%",
+        top: "2%",
+        containLabel: false,
+      },
+      {
+        left: "1%",
+        right: "1%",
+        top: "75%",
+        bottom: "10%",
+        containLabel: false,
+      },
+    ],
+    dataZoom: [
+      {
+        type: "inside",
+        start: 100 * (1 - 100 / 100), // 初始占位，后续更新
+        end: 100,
+        xAxisIndex: [0, 1],
+      },
+      {
+        // type: "inside",
+        start: 0,
+        end: 100,
+        xAxisIndex: [0, 1],
+      },
+    ],
+    tooltip: {
+      trigger: "axis",
+      axisPointer: {
+        type: "cross",
+      },
+      formatter: function (params) {
+        const date = params[0].name;
+        let kLineData;
+        let volumeData;
+
+        params.forEach((param) => {
+          if (param.seriesName === "K 线") {
+            kLineData = param.data.value;
+          } else if (param.seriesName === "成交量") {
+            volumeData = param.data;
+          }
+        });
+
+        let tooltipContent = `日期: ${date}<br/>`;
+        if (kLineData) {
+          tooltipContent += `开盘价: ${kLineData[1]}<br/>
+          最高价: ${kLineData[3]}<br/>
+          最低价: ${kLineData[4]}<br/>
+          收盘价: ${kLineData[2]}<br/>`;
+        }
+        if (volumeData) {
+          tooltipContent += `成交量: ${(volumeData / 10000).toFixed(2)}万<br/>`;
+        }
+        return tooltipContent;
+      },
+    },
+    axisPointer: {
+      link: {
+        xAxisIndex: "all",
+      },
+    },
+    backgroundColor: "rgba(0,0,0,0)",
+    xAxis: [
+      {
+        show: false,
+        gridIndex: 0,
+        type: "category",
+        data: [],
+        scale: true,
+        boundaryGap: true,
+        axisLabel: { show: false },
+        position: "bottom",
+        axisPointer: {
+          label: {
+            show: false,
+          },
+        },
+      },
+      {
+        gridIndex: 1,
+        type: "category",
+        data: [],
+        axisLine: { show: false },
+        axisTick: { show: false },
+        position: "bottom",
+      },
+    ],
+    yAxis: [
+      {
+        gridIndex: 0,
+        scale: true,
+        splitArea: { show: false },
+        // name: "价格",
+        axisLabel: {
+          color: "rgb(255, 255, 255)",
+          inside: true,
+          verticalAlign: "bottom",
+        },
+        axisLine: { show: false },
+        axisTick: { show: false },
+        splitLine: { lineStyle: { color: "#444" } },
+        offset: 5,
+      },
+      {
+        gridIndex: 1,
+        scale: true,
+        type: "value",
+        // name: "成交量",
+        splitLine: { show: false },
+        axisLabel: {
+          formatter: (value) =>
+            value > 1000000
+              ? (value / 10000).toFixed(0) + " 万"
+              : (value / 10000).toFixed(2) + " 万",
+          color: "rgb(255, 255, 255)",
+          inside: true,
+          verticalAlign: "top",
+        },
+        splitNumber: 1,
+        max: "dataMax",
+        min: 0,
+        minInterval: 1000000000000,
+        offset: 5,
+        axisPointer: {
+          label: {
+            formatter: (object) => {
+              let value = object.value;
+              value =
+                value > 1000000
+                  ? (value / 10000).toFixed(0) + " 万"
+                  : (value / 10000).toFixed(2) + " 万";
+              return value;
+            },
+          },
+        },
+      },
+    ],
+    series: [
+      {
+        name: "K 线",
+        type: "candlestick",
+        yAxisIndex: 0,
+        xAxisIndex: 0,
+        data: [],
+      },
+      {
+        name: "成交量",
+        type: "bar",
+        yAxisIndex: 1,
+        xAxisIndex: 1,
+        data: [],
+      },
+    ],
+  };
+
+  myChart.setOption(option, true);
+  myChart.on("click", function (params) {
+    console.log(params.name);
+  });
+  window.addEventListener("resize", function () {
+    myChart.resize();
+  });
+}
+function initminuteChart() {
+  const option = {
+    grid: [
+      {
+        left: "1%",
+        right: "1%",
+        bottom: "25%",
+        top: "2%",
+        containLabel: false,
+      },
+      {
+        left: "1%",
+        right: "1%",
+        top: "75%",
+        bottom: "10%",
+        containLabel: false,
+      },
+    ],
+    dataZoom: [
+      {
+        type: "inside",
+        start: 0, // 初始占位，后续更新
+        end: 100,
+        xAxisIndex: [0, 1],
+      },
+      {
+        // type: "inside",
+        start: 0,
+        end: 100,
+        xAxisIndex: [0, 1],
+      },
+    ],
+    axisPointer: {
+      link: {
+        xAxisIndex: "all",
+      },
+    },
+    tooltip: {
+      trigger: "axis",
+      axisPointer: {
+        type: "cross",
+      },
+      formatter: function (params) {
+        const date = params[0].name;
+        let kLineData;
+        let volumeData;
+
+        params.forEach((param) => {
+          if (param.seriesName === "K 线") {
+            kLineData = param.data.value;
+          } else if (param.seriesName === "成交量") {
+            volumeData = param.data;
+          }
+        });
+
+        let tooltipContent = `时间: ${date}<br/>`;
+        if (kLineData) {
+          tooltipContent += `价格: ${kLineData}<br/>`;
+        }
+        if (volumeData) {
+          tooltipContent += `成交量: ${(volumeData / 10000).toFixed(2)}万<br/>`;
+        }
+        return tooltipContent;
+      },
+    },
+    axisPointer: {
+      link: {
+        xAxisIndex: "all",
+      },
+    },
+    backgroundColor: "rgba(0,0,0,0)",
+    xAxis: [
+      {
+        show: false,
+        gridIndex: 0,
+        type: "category",
+        data: [],
+        scale: true,
+        boundaryGap: true,
+        axisLabel: { show: false },
+        position: "bottom",
+        axisPointer: {
+          label: {
+            show: false,
+          },
+        },
+      },
+      {
+        gridIndex: 1,
+        type: "category",
+        data: [],
+        axisLine: { show: false },
+        axisTick: { show: false },
+        position: "bottom",
+      },
+    ],
+    yAxis: [
+      {
+        gridIndex: 0,
+        scale: true,
+        splitArea: { show: false },
+        // name: "价格",
+        axisLabel: {
+          color: "rgb(255, 255, 255)",
+          inside: true,
+          verticalAlign: "bottom",
+        },
+        axisLine: { show: false },
+        axisTick: { show: false },
+        splitLine: { lineStyle: { color: "#444" } },
+        offset: 5,
+      },
+      {
+        gridIndex: 1,
+        scale: true,
+        type: "value",
+        // name: "成交量",
+        splitLine: { show: false },
+        axisLabel: {
+          formatter: (value) =>
+            value > 1000000
+              ? (value / 10000).toFixed(0) + " 万"
+              : (value / 10000).toFixed(2) + " 万",
+          color: "rgb(255, 255, 255)",
+          inside: true,
+          verticalAlign: "top",
+        },
+        splitNumber: 1,
+        max: "dataMax",
+        min: 0,
+        minInterval: 1000000000000,
+        offset: 5,
+        axisPointer: {
+          label: {
+            formatter: (object) => {
+              let value = object.value;
+              value =
+                value > 1000000
+                  ? (value / 10000).toFixed(0) + " 万"
+                  : (value / 10000).toFixed(2) + " 万";
+              return value;
+            },
+          },
+        },
+      },
+    ],
+    series: [
+      {
+        name: "K 线",
+        type: "line",
+        symbol: "none",
+        yAxisIndex: 0,
+        xAxisIndex: 0,
+        data: [],
+      },
+      {
+        name: "成交量",
+        type: "bar",
+        yAxisIndex: 1,
+        xAxisIndex: 1,
+        data: [],
+      },
+    ],
+  };
+  minuatechart.setOption(option, true);
+  window.addEventListener("resize", function () {
+    minuatechart.resize();
+  });
+}
+
+function updateklineChart(data) {
+  const maPeriods = [5, 10, 20, 30, 60, 120, 250];
+  const colors = [
+    "#007bff",
+    "#28a745",
+    "#dc3545",
+    "#ffc107",
+    "#6c757d",
+    "#17a2b8",
+    "#ff7f50",
+  ];
+  const newOption = {
+    xAxis: [
+      {
+        data: data.map((item) => item[0]),
+      },
+      {
+        data: data.map((item) => item[0]),
+      },
+    ],
+    dataZoom: [
+      {
+        start: 100 * (1 - 100 / data.length),
+      },
+    ],
+    series: [
+      {
+        data: data.map((item) => ({
+          name: item[0],
+          value: [item[1], item[2], item[3], item[4]],
+        })),
+      },
+      {
+        data: data.map((item) => item[5]),
+        itemStyle: {
+          color: function (params) {
+            const currentIndex = params.dataIndex;
+            const currentClose = data[currentIndex][2]; // 当前收盘价
+            // 若为第一个数据点，默认显示为白色
+            if (currentIndex === 0) {
+              return "red";
+            }
+            const prevClose = data[currentIndex - 1][2]; // 前一天收盘价
+            if (currentClose >= prevClose) {
+              return "red";
+            } else {
+              return "green";
+            }
+          },
+        },
+      },
+      ...maPeriods.map(function (period, index) {
+        return {
+          name: period + "日均线",
+          type: "line",
+          data: calculateMA(period, data),
+          smooth: true,
+          symbol: "none",
+          lineStyle: {
+            width: 1,
+            color: colors[index],
+          },
+        };
+      }),
+    ],
+  };
+  myChart.setOption(newOption);
+}
+
+function updateminuateChart(data) {
+  const maPeriods = [5, 10, 20, 30, 60, 120, 250];
+  const colors = [
+    "#007bff",
+    "#28a745",
+    "#dc3545",
+    "#ffc107",
+    "#6c757d",
+    "#17a2b8",
+    "#ff7f50",
+  ];
+  const newOption = {
+    xAxis: [
+      {
+        data: data.map((item) => item[0]),
+      },
+      {
+        data: data.map((item) => item[0]),
+      },
+    ],
+    dataZoom: [
+      {
+        start: 0,
+      },
+    ],
+    series: [
+      {
+        data: data.map((item) => ({
+          name: item[0],
+          value: item[1],
+        })),
+      },
+      {
+        data: data.map((_, index) => {
+          if (index === 0) {
+            return data[0][2]; // 第一个元素差值设为 0
+
+          }
+          return data[index][2] - data[index - 1][2];
+        }),
+        itemStyle: {
+          color: function (params) {
+            const currentIndex = params.dataIndex;
+            const currentClose = data[currentIndex][1]; // 当前收盘价
+            // 若为第一个数据点，默认显示为白色
+            if (currentIndex === 0) {
+              return "red";
+            }
+            const prevClose = data[currentIndex - 1][1]; // 前一天收盘价
+            if (currentClose >= prevClose) {
+              return "red";
+            } else {
+              return "green";
+            }
+          },
+        },
+      },
+      ...maPeriods.map(function (period, index) {
+        return {
+          name: period + "日均线",
+          type: "line",
+          data: calculateMA(period, data),
+          smooth: true,
+          symbol: "none",
+          lineStyle: {
+            width: 1,
+            color: colors[index],
+          },
+        };
+      }),
+    ],
+  };
+  minuatechart.setOption(newOption);
+}
+
+function getKline(code) {
+  fetch(`/api/kline?code=${code}`)
+    .then((response) => response.json())
+    .then((data) => {
+      const actualData = data.data;
+      updateklineChart(actualData);
+    })
+    .catch((error) => console.error(error));
+}
+
+function getminuate(code) {
+  fetch(`/api/minute?code=${code}`)
+    .then((response) => response.json())
+    .then((data) => {
+      const actualData = data.data;
+      console.log(actualData);
+      updateminuateChart(actualData);
+    })
+    .catch((error) => console.error(error));
+}
+const watchbtn = document.querySelector(".watchbtn");
+const allbtn = document.querySelector(".allbtn");
+
+allbtn.addEventListener("click", () => {
+  const watchlistcontaineroutside = document.querySelector(
+    ".watchlist-container-outside"
+  );
+  watchlistcontaineroutside.style.display = "none";
+  const alllistcontaineroutside = document.querySelector(
+    ".alllist-container-outside"
+  );
+  alllistcontaineroutside.style.display = "block";
+});
+watchbtn.addEventListener("click", () => {
+  const watchlistcontaineroutside = document.querySelector(
+    ".watchlist-container-outside"
+  );
+  watchlistcontaineroutside.style.display = "block";
+  const alllistcontaineroutside = document.querySelector(
+    ".alllist-container-outside"
+  );
+  alllistcontaineroutside.style.display = "none";
+});
+
+const filterwindowtable = document.querySelector("#filter-window-table");
+const addRowButton = document.querySelector(".filter-window-add-row-button");
+const printJsonButton = document.querySelector(
+  ".filter-window-print-json-button"
+);
+
+const existingDeleteButtons = document.querySelectorAll(
+  ".filter-window-delete-row-button"
+);
+existingDeleteButtons.forEach((button) => {
+  button.addEventListener("click", function () {
+    const row = this.closest("tr");
+    row.remove();
+  });
+});
+
+addRowButton.addEventListener("click", function () {
+  const newRow = filterwindowtable.tBodies[0].insertRow();
+  const firstCell = newRow.insertCell();
+  const selects = [
+    "最新价",
+    "换手率",
+    "总手",
+    "成交额",
+    "振幅",
+    "市盈率",
+    "量比",
+    "总市值",
+    "市净率",
+  ];
+  const options = selects
+    .map((option) => `<option>${option}</option>`)
+    .join("");
+  firstCell.innerHTML = `
+                <select class="filter-window-form-element">
+                    ${options}
+                </select>
+            `;
+
+  const secondCell = newRow.insertCell();
+  secondCell.innerHTML = `
+                <select class="filter-window-form-element">
+                    <option>=</option>
+                    <option><</option>
+                    <option>></option>
+                </select>
+            `;
+
+  const inputCell = newRow.insertCell();
+  const input = document.createElement("input");
+  input.type = "text";
+  input.placeholder = "请输入值";
+
+  input.classList.add("filter-window-form-element");
+  inputCell.appendChild(input);
+
+  const deleteCell = newRow.insertCell();
+  const deleteButton = document.createElement("button");
+  deleteButton.textContent = "删除";
+
+  deleteButton.classList.add(
+    "filter-window-button",
+    "filter-window-delete-row-button"
+  );
+  deleteButton.addEventListener("click", function () {
+    const row = this.closest("tr");
+    row.remove();
+  });
+  deleteCell.appendChild(deleteButton);
+});
+
+printJsonButton.addEventListener("click", function () {
+  const rows = filterwindowtable.tBodies[0].rows;
+  const jsonData = {};
+
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    const col1Value = row.cells[0].querySelector(
+      ".filter-window-form-element"
+    ).value;
+    const col2Value = row.cells[1].querySelector(
+      ".filter-window-form-element"
+    ).value;
+    let col3Value = row.cells[2].querySelector(
+      ".filter-window-form-element"
+    ).value;
+    col3Value = Number(col3Value);
+    const rowData = {
+      condition: col2Value,
+      value: col3Value,
+    };
+
+    if (jsonData[col1Value]) {
+      jsonData[col1Value].push(rowData);
+    } else {
+      jsonData[col1Value] = [rowData];
+    }
+  }
+  // const params = {
+  //   总市值: [{ value: 60, condition: ">" }],
+  //   换手率: [
+  //     { value: 5, condition: ">" },
+  //     { value: 15, condition: "<" },
+  //   ],
+  // };
+  let filteredData = stockFilter(jsonData);
+  const alllist = document.querySelector(".alllist");
+  alllist.innerHTML = "";
+  addtoli(filteredData, alllist);
+});
+
+const filterButton = document.getElementById("filterButton");
+const modal = document.querySelector(".filter-window");
+const currentDisplay = window.getComputedStyle(modal).display;
+filterButton.addEventListener("click", function () {
+  if (currentDisplay === "none") {
+    modal.style.display = "block";
+  } else {
+    modal.style.display = "none";
+  }
+});
+const filterClosebtn = document.querySelector(".filterClose");
+filterClosebtn.addEventListener("click", function () {
+  modal.style.display = "none";
+});
+
+const settingbtn = document.querySelector(".setting-button");
+const settingwindow = document.querySelector(".setting-window");
+settingbtn.addEventListener("click", function () {
+  if (window.getComputedStyle(settingwindow).display === "none") {
+    settingwindow.style.display = "block";
+  } else {
+    settingwindow.style.display = "none";
+  }
+});
+const settingClosebtn = document.querySelector(".settingClose");
+settingClosebtn.addEventListener("click", function () {
+  settingwindow.style.display = "none";
+});
+function stockFilter(params) {
+  const filteredData = alllistdata.filter((r) => {
+    let allConditionsMet = false;
+    for (let key in params) {
+      for (let valuelist of params[key]) {
+        // const { condition, value } = valuelist;
+        const condition = valuelist["condition"];
+        const value = valuelist["value"];
+        if (condition === "=") {
+          allConditionsMet = r[key] === value;
+        } else if (condition === "<") {
+          allConditionsMet = r[key] < value;
+        } else if (condition === ">") {
+          allConditionsMet = r[key] > value;
+        }
+        if (!allConditionsMet) {
+          break;
+        }
+      }
+      if (!allConditionsMet) {
+        break;
+      }
+    }
+    return allConditionsMet;
+  });
+  console.log(filteredData);
+  return filteredData;
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  const alllistContainer = document.querySelector(".alllist");
+  fetch("/api/alllist")
+    .then((response) => response.json())
+    .then((data) => {
+      console.log(data);
+      alllistdata = data;
+      alllistContainer.innerHTML = "";
+      if (data.length === 0) {
+        const emptyItem = document.createElement("li");
+        emptyItem.className = "watchlist-item";
+        emptyItem.textContent = "暂无数据";
+        alllistContainer.appendChild(emptyItem);
+        return;
+      }
+      addtoli(data, alllistContainer);
+    })
+    .catch((error) => {
+      console.error("读取 CSV 文件出错:", error);
+      alllistContainer.innerHTML = "<li>加载数据出错</li>";
+    });
+  const parentDivs = document.getElementsByClassName("watchlist-container");
+
+  // 将 HTMLCollection 转换为数组以便使用 forEach
+  // Array.from(parentDivs).forEach((parentDiv) => {
+  //   const buttons = parentDiv.getElementsByClassName("add-button");
+
+  //   // 将获取到的按钮 HTMLCollection 转换为数组
+  //   Array.from(buttons).forEach((button) => {
+  //     button.addEventListener("click", function () {
+  //       // 创建新的 div 元素
+  //       const watchlistUl = parentDiv.querySelector(".watchlist");
+  //       const newLi = document.createElement("li");
+  //       newLi.textContent = "这是新添加的 div";
+  //       newLi.className = "watchlist-item";
+  //       // 将新 div 插入到父 div 中
+  //       watchlistUl.appendChild(newLi);
+  //     });
+  //   });
+  // });
+  const toggleBtn = document.getElementById("toggleSidebar");
+  toggleBtn.addEventListener("click", function () {
+    const watchlistoutside = document.querySelector(
+      ".watchlist-container-container"
+    );
+    watchlistoutside.classList.toggle("hidden");
+    toggleBtn.textContent = watchlistoutside.classList.contains("hidden")
+      ? "›"
+      : "‹";
+    console.log(watchlistoutside.classList);
+  });
+
+  getWatchlist("2025-06-12");
+  initklineChart();
+  initminuteChart();
+  getKline("sz002915");
+  getminuate("sz002915");
+});
+
+</script>
+</html>

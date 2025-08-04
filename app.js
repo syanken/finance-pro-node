@@ -10,7 +10,7 @@ const fs = require("fs").promises;
 app.set("view engine", "ejs");
 // 设置模板文件所在目录（默认就是 ./views）
 app.set("views", "./views");
-
+app.use(express.static(path.join(__dirname, "public")));
 app.use(express.static(path.join(__dirname, "src")));
 
 const db = new sqlite3.Database("db/database.db", (err) => {
@@ -22,13 +22,14 @@ const db = new sqlite3.Database("db/database.db", (err) => {
 });
 
 app.get("/", (req, res) => {
-  // res.sendFile(path.join(__dirname, 'views', 'home.html'));
-  const tradepairs = [
-    ["BNBUSDT", 114.54],
-    ["BTCUSDT", 114.54],
-    ["ETHUSDT", 114.54],
-  ];
-  res.render("home", { tradepairs: tradepairs });
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  // res.sendFile(path.join(__dirname,'views','home.html'))
+  // const tradepairs = [
+  //   ["BNBUSDT", 114.54],
+  //   ["BTCUSDT", 114.54],
+  //   ["ETHUSDT", 114.54],
+  // ];
+  // res.render("home", { tradepairs: tradepairs });
 });
 
 app.get("/about", (req, res) => {
@@ -39,10 +40,7 @@ app.get("/user/:id", (req, res) => {
   res.send(`User ID: ${req.params.id}`);
 });
 var table;
-const startApp = async () => {
-  table = await getAllStockvalue();
-};
-startApp();
+
 app.get("/api/alllist", async (req, res) => {
   let sql = "SELECT * FROM codelist";
   // db.all(sql, (err, rows) => {
@@ -95,7 +93,7 @@ app.get("/api/watchlist", async (req, res) => {
   //   res.json(rows);
   // });
   const rows = await new Promise((resolve, reject) => {
-    db.all(sql, params,(err, rows) => {
+    db.all(sql, params, (err, rows) => {
       if (err) {
         reject(err);
       } else {
@@ -117,14 +115,37 @@ app.get("/api/watchlist", async (req, res) => {
 app.get("/api/kline", async (req, res) => {
   try {
     let code = req.query.code;
-    let data = await getCoinsKlines();
+    let data = [];
     if (code) {
       data = await getStocksKlinesFromWeb(code);
     }
     // 过滤掉包含 NaN 的数据
     data = data.filter((row) => !row.some(Number.isNaN));
     const responseData = {
-      name: "123456",
+      name: "111111",
+      data: data,
+    };
+
+    // 以 JSON 格式发送数据
+    res.json(responseData);
+  } catch (error) {
+    console.error("读取或解析 CSV 文件出错:", error);
+    // 发送 500 状态码和错误信息
+    res
+      .status(500)
+      .json({ error: "读取或解析 CSV 文件出错", details: error.message });
+  }
+});
+
+app.get("/api/minute", async (req, res) => {
+  try {
+    let code = req.query.code;
+    let data = [];
+    if (code) {
+      data = await downloadStockMinuteKline(code);
+    }
+    const responseData = {
+      name: "222222",
       data: data,
     };
 
@@ -320,6 +341,7 @@ var l = {
   f135: "	净资产",
   f138: "	净利润TTM",
 };
+
 async function getAllStockvalue() {
   const total = 5725;
   var table = [];
@@ -364,19 +386,172 @@ function changeName(row) {
   if (newrow["最低价"]) {
     newrow["最低价"] = newrow["最低价"] / 100;
   }
-  if (newrow["市场"] == 0) {
+  // if (newrow["市场"] == 0) {
+  //   newrow["股票代码"] = "sz" + newrow["股票代码"];
+  // } else {
+  //   newrow["股票代码"] = "sh" + newrow["股票代码"];
+  // }
+  if (
+    newrow["股票代码"].startsWith("00") ||
+    newrow["股票代码"].startsWith("30")
+  ) {
     newrow["股票代码"] = "sz" + newrow["股票代码"];
-  } else {
+  } else if (
+    newrow["股票代码"].startsWith("60") ||
+    newrow["股票代码"].startsWith("68")
+  ) {
     newrow["股票代码"] = "sh" + newrow["股票代码"];
+  } else if (
+    newrow["股票代码"].startsWith("8") ||
+    newrow["股票代码"].startsWith("92") ||
+    newrow["股票代码"].startsWith("43")
+  ) {
+    newrow["股票代码"] = "bj" + newrow["股票代码"];
   }
   if (newrow["涨跌幅"]) {
     newrow["涨跌幅"] = newrow["涨跌幅"] / 100;
   }
   if (newrow["总市值"]) {
-    newrow["总市值"] = (newrow["总市值"] / 100000000).toFixed(2) ;
+    newrow["总市值"] = (newrow["总市值"] / 100000000).toFixed(2);
   }
   if (newrow["总手"]) {
-    newrow["总手"] = (newrow["总手"] / 10000).toFixed(2) ;
+    newrow["总手"] = (newrow["总手"] / 10000).toFixed(2);
   }
   return newrow;
 }
+
+async function downloadStockHistoryKline({
+  code,
+  interval = "day",
+  startdate = "",
+  enddate = "",
+  adjust = "qfq",
+  all = 0,
+} = {}) {
+  /**
+   * 下载指定股票的历史 K 线数据
+   * 接口来源腾讯
+   * 仅支持上交所和深交所
+   * @param {string} code - 股票代码，上交所代码以 "sh" 开头，例如 "sh600000"，深交所代码以 "sz" 开头，例如 "sz000001"
+   * @param {string} interval - 时间间隔，可选值为 "day"（日 K 线）、"week"（周 K 线）、"month"（月 K 线）
+   * @param {string} startdate - 开始日期，格式为 "YYYY-MM-DD"，例如 "2017-12-01"
+   * @param {string} enddate - 结束日期，格式为 "YYYY-MM-DD"，例如 "2017-12-01"
+   * @param {string} adjust - 复权类型，可选值为 "qfq"（前复权）、"hfq"（后复权）、"raw"/""（不复权）
+   * @param {string} all - 是否返回所有 K 线数据，可选值为 "1"（返回所有 K 线数据）、"0"（返回最近 640 个 K 线数据）
+   * @returns {Promise<Array>} - 包含 K 线数据的数组，每个元素为一个对象，包含日期、开盘价、收盘价、最高价、最低价、成交量等字段
+   */
+  if (adjust == "raw") {
+    adjust = "";
+  }
+  if (startdate || enddate) {
+    all = 0;
+  }
+  let url = `https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${code},${interval},${startdate},${enddate},640,${adjust}`;
+  let data = [];
+  if (all == 1) {
+    const date = new Date();
+    let year = date.getFullYear();
+    while (true) {
+      let startdate = year - 1 + "-01-01";
+      let enddate = year + "-12-31";
+      const response = await downloadStockHistoryKline({
+        code: code,
+        startdate: startdate,
+        enddate: enddate,
+        all: 0,
+      });
+      if (response.length > 0) {
+        data = response.concat(data);
+        year = year - 2;
+      } else {
+        break;
+      }
+    }
+  } else {
+    const response = await fetch(url);
+    let res = await response.text();
+    data = JSON.parse(res)["data"][code];
+    if (adjust + "day" in data) {
+      data = data[adjust + "day"];
+    } else {
+      data = data["day"];
+      console.log(data);
+    }
+  }
+  if (!data) return [];
+  return data;
+}
+
+async function downloadStockMinuteKline(code, days = 1) {
+  let interval = "minute";
+  if (days === 5) {
+    interval = "day";
+  }
+  const url = `https://web.ifzq.gtimg.cn/appstock/app/${interval}/query?code=${code}`;
+  const response = await fetch(url);
+  let data = await response.text();
+
+  data = JSON.parse(data)["data"][code].data.data;
+  data = data.map((item) => {
+    item = item.split(" ");
+    item[0] = item[0].slice(0,2)+':'+item[0].slice(2);
+    return item;
+  });
+  console.log(data);
+  return data;
+}
+
+const startApp = async () => {
+  table = await getAllStockvalue(); //前一日全体数据
+  console.log(table);
+  // return;
+  // for (let row of table) {
+  //   const code = row["股票代码"];
+  //   console.log(`正在处理：${code}`);
+
+  // 下载数据
+
+  //   const csvFilePath = `./data/${code}.csv`;
+  //   try {
+  //     await fs.access(csvFilePath, fs.constants.F_OK);
+  //     console.log(`${csvFilePath} 文件已存在`);
+  //     // 这里可以添加文件存在时的处理逻辑，例如跳过保存操作
+  //     continue;
+  //   } catch (error) {
+  //     // 文件不存在，继续执行保存操作
+  //     if (error.code === "ENOENT") {
+  //       console.log(`${csvFilePath} 文件不存在，准备保存`);
+  //     } else {
+  //       console.error(`检查 ${csvFilePath} 文件是否存在时出错:`, error);
+  //       continue;
+  //     }
+  //   }
+
+  //   const data = await downloadStockHistoryKline({
+  //     code: code,
+  //     all: 1,
+  //   });
+
+  //   if (data.length === 0) {
+  //     console.log(code + "出错");
+  //     continue;
+  //   }
+  //   await fs.mkdir("./data", { recursive: true });
+
+  //   // 将数据转换为 CSV 格式
+  //   const headers = ["日期", "开盘价", "收盘价", "最高价", "最低价", "成交量"];
+  //   const csvContent = [
+  //     headers.join(","),
+  //     ...data.map((row) => row.map((value) => `${value}`).join(",")),
+  //   ].join("\n");
+
+  //   // 保存为 CSV 文件
+  //   try {
+  //     await fs.writeFile(csvFilePath, csvContent, "utf8");
+  //     console.log(`已保存 ${code} 的 K 线数据到 ${csvFilePath}`);
+  //   } catch (error) {
+  //     console.error(`保存 ${code} 的 CSV 文件时出错:`, error);
+  //   }
+  // }
+};
+startApp();
