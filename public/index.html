@@ -47,7 +47,10 @@
                             </path>
                         </svg></div>
                 </div>
-                <div id="klineChart"></div>
+                <div id="tvChartContainer">
+                    <div id="chartTop"></div>
+                    <div id="chartBottom"></div>
+                </div>
             </div>
             <div id="watchlist-box">
                 <div class="watchlist-header">
@@ -225,9 +228,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.2/ace.js"
     integrity="sha512-ZIa+FlPaGDSM+lTl9JaxnQvcfma7ETsOHd9Thbhp5u4RX1uYiDNW7XvUrXv4dJSPetXbiTzWilHEkSg4YpmltQ=="
     crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
-<script src="index.js"></script>
+<!-- <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script> -->
+
 <script src="charts.js"></script>
 <script src="strategy.js"></script>
+<script src="index.js"></script>
+<script src="tv\lightweight-charts.standalone.production.js"></script>
 
 </html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    #header {
+        height: 10vh;
+        border: 1px solid #000;
+    }
+
+    #container {
+        /* height: 90vh; */
+        flex: 1;
+        border: 1px solid #000;
+        display: flex;
+        flex-direction: column;
+    }
+
+    #chartTop,
+    #chartBottom {
+        flex: 1;
+        /* 各占一半高度 */
+        width: 100%;
+    }
+</style>
+
+<body>
+    <div id="header">
+        <!-- <button onclick="exportData()">导出</button> -->
+    </div>
+    <div id="container">
+        <div id="chartTop"></div>
+        <div id="chartBottom"></div>
+    </div>
+</body>
+<script src="tv\lightweight-charts.standalone.production.js"></script>
+<script>
+    function exportData() {
+        document.getElementById('container').style.display = 'flex';
+        syncResize();
+    }
+    // 顶部图表
+    const chartTop = LightweightCharts.createChart(
+        document.getElementById('chartTop'),
+        {
+            width: 0,
+            height: 0,
+            rightPriceScale: { visible: true },
+            leftPriceScale: { visible: false },
+            timeScale: { visible: false },   // 隐藏顶部时间轴
+            grid: { vertLines: { visible: false } }
+        }
+    );
+    const lineTop = chartTop.addSeries(LightweightCharts.LineSeries, {
+        color: '#2196F3',
+        lineWidth: 2,
+    });
+    lineTop.setData([
+        { time: '2023-01-01', value: 100 },
+        { time: '2023-01-02', value: 200 },
+        { time: '2023-01-03', value: 300 },
+        { time: '2023-01-04', value: 400 },
+        { time: '2023-01-05', value: 350 },
+        { time: '2023-01-06', value: 500 },
+        { time: '2023-01-07', value: 450 },
+    ]);
+
+    // 底部图表
+    const chartBottom = LightweightCharts.createChart(
+        document.getElementById('chartBottom'),
+        {
+            width: 0,
+            height: 0,
+            rightPriceScale: { visible: true },
+            leftPriceScale: { visible: false },
+            timeScale: { visible: true },
+            grid: { vertLines: { visible: false } }
+        }
+    );
+    const lineBottom = chartBottom.addSeries(LightweightCharts.LineSeries, {
+        color: '#FF5722',
+        lineWidth: 2,
+    });
+    lineBottom.setData([
+        { time: '2023-01-01', value: 90 },
+        { time: '2023-01-02', value: 180 },
+        { time: '2023-01-03', value: 270 },
+        { time: '2023-01-04', value: 360 },
+        { time: '2023-01-05', value: 320 },
+        { time: '2023-01-06', value: 480 },
+        { time: '2023-01-07', value: 400 },
+    ]);
+    const topDom = document.getElementById('chartTop');
+    const bottomDom = document.getElementById('chartBottom');
+    const charts = [chartTop, chartBottom];
+    const chartDoms = [topDom, bottomDom];
+    // 统一自适应
+    function syncResize() {
+        chartDoms.forEach((dom, i) => {
+            const chart = charts[i];
+            chart.applyOptions({ width: dom.clientWidth, height: dom.clientHeight });
+            chart.timeScale().fitContent();
+        });
+    }
+
+    let syncing = false;
+    function linkCharts(source, target) {
+        // 1) 时间范围
+        source.timeScale().subscribeVisibleTimeRangeChange(range => {
+            if (syncing || !range) return;
+            syncing = true;
+            target.timeScale().setVisibleRange(range);
+            syncing = false;
+        });
+        // 2) 逻辑范围（缩放/滚动）
+        source.timeScale().subscribeVisibleLogicalRangeChange(logicalRange => {
+            if (syncing || !logicalRange) return;
+            syncing = true;
+            target.timeScale().setVisibleLogicalRange(logicalRange);
+            syncing = false;
+        });
+    }
+    function linkAllCharts(charts) {
+        for (let i = 0; i < charts.length; i++) {
+            for (let j = 0; j < charts.length; j++) {
+                if (i === j) continue;          // 自己不跟自己联动
+                linkCharts(charts[i], charts[j]);
+            }
+        }
+    }
+    linkAllCharts(charts);
+
+    window.addEventListener('resize', syncResize);
+
+</script>
+
+</html>

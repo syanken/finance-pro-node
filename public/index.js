@@ -1,7 +1,7 @@
 var currentPage = "home";
 const page = document.querySelector(".page");
 //生成 8 位随机 ID 的函数
-function generateRandomId(){
+function generateRandomId() {
   const randomId = Math.random().toString(36).substring(2, 10);
   return randomId;
 }
@@ -45,6 +45,9 @@ function switchPage(buttonId) {
   });
   document.getElementById(id).classList.add("active");
   document.getElementById(buttonId).classList.add("active");
+    if (name === "quote") {
+    window.syncResize?.();
+  }
 }
 
 // 动态绑定事件监听器
@@ -68,4 +71,32 @@ document.addEventListener("DOMContentLoaded", function () {
     .join("");
 });
 // 策略列表示例
-
+// window.onload = function () {
+//   console.log(document.getElementById("tvChart").height);
+//   const chart = LightweightCharts.createChart(
+//     document.getElementById("tvChart"),
+//     {
+//       // height: 1000,
+//       // width: 1000,
+//       layout: {
+//         backgroundColor: "#ffffff",
+//         textColor: "rgba(0, 0, 0, 0.9)",
+//       },
+//       grid: {
+//         vertLines: {
+//           color: "rgba(197, 203, 206, 0.5)",
+//         },
+//         horzLines: {
+//           color: "rgba(197, 203, 206, 0.5)",
+//         },
+//       },
+//       // ... 其他选项
+//     }
+//   );
+//   const candleSeries = chart.addCandlestickSeries();
+//   const data = [
+//     { time: "2018-01-01", open: 127.45, high: 128.5, low: 127.3, close: 128.0 },
+//     { time: "2018-01-02", open: 128.45, high: 129.5, low: 128.3, close: 129.0 },
+//     // 更多数据...
+//   ];
+// };
