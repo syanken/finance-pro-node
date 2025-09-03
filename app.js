@@ -13,7 +13,7 @@ app.set('view engine', 'ejs');
 app.set('views', './views');
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.static(path.join(__dirname, 'src')));
-
+app.use(express.json());
 const db = new sqlite3.Database('./db/database.db', (err) => {
 	if (err) {
 		console.error('无法连接到数据库:', err.message);
@@ -86,11 +86,40 @@ app.get('/api/watchlist', async (req, res) => {
 				id: list.id,
 				name: list.name,
 				description: list.description,
-				data: items.map((item) => table.find((item2) => item2['股票代码'] === item.code)),
+				data: items.map((item) => ({ ...table.find((item2) => item2['股票代码'] === item.code), id: item.id })),
 			};
 		})
 	);
 	res.json(result);
+});
+
+app.patch('/api/watchlist', async (req, res) => {
+	const userId = req.query.userId;
+	const { id, name, description } = req.body;
+	const fields = [];
+	const values = [];
+	if (name !== undefined) {
+		fields.push('name = ?');
+		values.push(name);
+	}
+	if (description !== undefined) {
+		fields.push('description = ?');
+		values.push(description);
+	}
+
+	if (fields.length === 0) {
+		return res.status(400).json({ error: 'No valid fields to update' });
+	}
+
+	values.push(id); 
+	const sql = `UPDATE watch_lists SET ${fields.join(', ')} WHERE id = ?`;
+
+	try {
+		await db.run(sql, values);
+		res.json({ message: 'Watchlist updated successfully' });
+	} catch (error) {
+		res.status(500).json({ error: 'Internal server error' });
+	}
 });
 
 app.get('/api/kline', async (req, res) => {
