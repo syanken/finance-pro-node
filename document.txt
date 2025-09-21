@@ -1,7 +1,0 @@
-策略管理模块
-
-POST /api/strategies 创建策略
-GET /api/strategies 查询策略
-GET /api/strategies/:id 查询单个策略
-PUT /api/strategies/:id 更新策略
-DELETE /api/strategies/:id 删除策略

@@ -12,6 +12,7 @@
 /build
 /data
 /db
+/cache
 # misc
 .DS_Store
 .env.local

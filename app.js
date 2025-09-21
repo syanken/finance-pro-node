@@ -1,6 +1,7 @@
 const express = require('express');
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
+const { PassThrough } = require('stream');
 const { json } = require('stream/consumers');
 const app = express();
 const port = 3001;
@@ -31,10 +32,6 @@ app.get('/', (req, res) => {
 	//   ["ETHUSDT", 114.54],
 	// ];
 	// res.render("home", { tradepairs: tradepairs });
-});
-
-app.get('/about', (req, res) => {
-	res.send('about');
 });
 
 app.get('/api/alllist', async (req, res) => {
@@ -111,7 +108,7 @@ app.patch('/api/watchlist', async (req, res) => {
 		return res.status(400).json({ error: 'No valid fields to update' });
 	}
 
-	values.push(id); 
+	values.push(id);
 	const sql = `UPDATE watch_lists SET ${fields.join(', ')} WHERE id = ?`;
 
 	try {
@@ -125,10 +122,23 @@ app.patch('/api/watchlist', async (req, res) => {
 app.get('/api/kline', async (req, res) => {
 	try {
 		let code = req.query.code;
+		let ts = req.query.ts;
+		console.log(ts);
+		if (!code || !/^[a-zA-Z]{2}\d{6}$/.test(code)) {
+			return res.status(400).json({ error: 'Wrong code provided' });
+		}
 		let data = [];
 		if (code) {
-			data = await getStocksKlinesFromWeb(code);
+			try {
+				data = await getKlinebytx(code);
+			} catch (error) {
+				data = await getKlinebySina(code);
+			}
 		}
+		data.map((item) => {
+			item[0] = Math.floor(new Date(item[0]).getTime() / 1000);
+		});
+		console.log(data);
 		// 过滤掉包含 NaN 的数据
 		data = data.filter((row) => !row.some(Number.isNaN));
 		const responseData = {
@@ -139,9 +149,9 @@ app.get('/api/kline', async (req, res) => {
 		// 以 JSON 格式发送数据
 		res.json(responseData);
 	} catch (error) {
-		console.error('读取或解析 CSV 文件出错:', error);
+		console.error(error);
 		// 发送 500 状态码和错误信息
-		res.status(500).json({ error: '读取或解析 CSV 文件出错', details: error.message });
+		res.status(500).json({ details: error.message });
 	}
 });
 
@@ -222,16 +232,43 @@ async function getStocksKlines(code) {
 	return data;
 }
 
-async function getStocksKlinesFromWeb(code) {
+async function getKlinebytx(code) {
 	url = 'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=' + code + ',day,,,640,qfq';
 	const response = await fetch(url);
 	let data = await response.text();
 	data = JSON.parse(data)['data'][code];
 	const klineKey = data['qfqday'] ? 'qfqday' : 'day';
 	data = data[klineKey];
-	console.log(data);
+	// console.log(data);
 	return data;
-}
+	
+
+	//m1,m5,m15,m30,m60,m120
+	//默认482
+	//https://ifzq.gtimg.cn/appstock/app/kline/mkline?param=sh000001,m1,,320
+	//res['data'][code]['m1']
+
+	//1w
+	//上市以来
+	//https://web.ifzq.gtimg.cn/other/klineweb/klineWeb/weekTrends?code=sh000001&type=raw
+	//res['data']
+
+	//day,week,month,year
+	//最大2000,fs不可以省略
+	//https://proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get?param=sh000001,day,,,320,qfq
+	//res['data'][code]['day']
+	
+	//day,week,month,year
+	//最大2000,fs不可以省略
+	//https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh000001,day,,,640,qfq
+	//res['data'][code]['day']
+
+	//5d:https://web.ifzq.gtimg.cn/appstock/app/day/query?code=sh000001
+	//res['data'][code]['data']['data']
+
+	//fs:https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=sh000001
+	//res['data'][code]['data']['data']
+	}
 var l = {
 	f2: '最新价',
 	f3: '涨跌幅',
@@ -466,7 +503,7 @@ async function downloadStockHistoryKline({ code, interval = 'day', startdate = '
 	 * @param {string} interval - 时间间隔，可选值为 "day"（日 K 线）、"week"（周 K 线）、"month"（月 K 线）
 	 * @param {string} startdate - 开始日期，格式为 "YYYY-MM-DD"，例如 "2017-12-01"
 	 * @param {string} enddate - 结束日期，格式为 "YYYY-MM-DD"，例如 "2017-12-01"
-	 * @param {string} adjust - 复权类型，可选值为 "qfq"（前复权）、"hfq"（后复权）、"raw"/""（不复权）
+	 * @param {string} adjust - 复权类型，可选值为 "qfq"（前复权）、"hfq"（后复权）、"raw"/""/"nfn"（不复权）
 	 * @param {string} all - 是否返回所有 K 线数据，可选值为 "1"（返回所有 K 线数据）、"0"（返回最近 640 个 K 线数据）
 	 * @returns {Promise<Array>} - 包含 K 线数据的数组，每个元素为一个对象，包含日期、开盘价、收盘价、最高价、最低价、成交量等字段
 	 */
@@ -585,3 +622,40 @@ const startApp = async () => {
 	// }
 };
 startApp();
+
+// 分钟数据
+async function getMinuteKline() {}
+// 日线数据
+async function getDayKline() {}
+//5日线数据
+async function get5DayKline() {}
+
+//周线数据
+async function getWeekKline() {}
+//月线数据
+async function getMonthKline() {}
+
+async function getKlinebySina(code, freq = '1d', length = 640) {
+	//分钟线 5m,15m,30m,60m  日线1d=240m   周线1w=1200m  1月=7200m
+	let ts = 5;
+	if (['5m', '15m', '30m', '60m', '240m', '1200m', '7200m'].includes(freq)) {
+		ts = parseInt(freq.slice(0, -1));
+	} else if (freq == '1d') {
+		ts = 240;
+	} else if (freq == '1w') {
+		ts = 1200;
+	} else if (freq == '1m') {
+		ts = 7200;
+	}
+
+	let url = `http://money.finance.sina.com.cn/quotes_service/api/json_v2.php/CN_MarketData.getKLineData?symbol=${code}&scale=${ts}&ma=5&datalen=${length}`;
+	let data = await fetch(url);
+	data = await data.text();
+	data = JSON.parse(data);
+	data = data.map((item) => {
+		item = [item['day'], item['open'], item['close'], item['high'], item['low'], item['volume']];
+		return item;
+	});
+	console.log(data);
+	return data;
+}
